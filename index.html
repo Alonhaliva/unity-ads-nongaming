@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unity Ads — Non-Gaming Playbook (June 2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>window.NEWSLETTER_GA_ID = "";</script>
+  <script>
+    (function(){
+      var id = window.NEWSLETTER_GA_ID;
+      if (!id) return;
+      var s = document.createElement('script');
+      s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', id);
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal: #0d9488;
+      --teal-light: #14b8a6;
+      --teal-dark: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+      --amber: #d97706;
+      --ink: #0a1628;
+      --text: #1a2e2b;
+      --muted: #5f7975;
+      --light-bg: #f0fdfa;
+      --border: #d1fae5;
+      --white: #ffffff;
+      --rail-w: 220px;
+      --content-max: 780px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', Helvetica, Arial, sans-serif;
+      background: #f7fdf9;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── TOP BAR (mobile) ─── */
+    #top-bar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      background: rgba(247,253,249,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 8px;
+    }
+    #top-progress-track { height: 3px; background: rgba(13,148,136,0.12); border-radius: 2px; margin-bottom: 10px; }
+    #top-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--teal-light)); border-radius: 2px; transition: width 0.2s ease; }
+    #chapter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    #chapter-pills::-webkit-scrollbar { display: none; }
+    .chapter-pill { flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 4px 10px; background: rgba(13,148,136,0.08); border: 1px solid rgba(13,148,136,0.2); border-radius: 20px; color: var(--teal); text-decoration: none; transition: background 0.15s; }
+    .chapter-pill.active { background: var(--teal); color: #fff; }
+
+    /* ─── SHELL ─── */
+    #shell { display: flex; min-height: 100vh; }
+
+    /* ─── RAIL ─── */
+    #rail {
+      width: var(--rail-w);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: rgba(247,253,249,0.85);
+      backdrop-filter: blur(8px);
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    #rail::-webkit-scrollbar { width: 4px; }
+    #rail::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .rail-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .rail-logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
+    .rail-logo-text { font-size: 13px; font-weight: 800; color: var(--teal-dark); }
+    .rail-date { font-size: 10px; color: var(--muted); margin-left: auto; }
+
+    .rail-tag {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 20px; background: var(--teal-bg);
+      color: var(--teal-dark); border: 1px solid var(--teal-border); margin-bottom: 14px;
+      display: inline-block;
+    }
+
+    .rail-progress-track { height: 2px; background: rgba(13,148,136,0.1); border-radius: 1px; margin-bottom: 20px; }
+    .rail-progress-fill { height: 100%; width: 0%; background: var(--teal); border-radius: 1px; transition: width 0.3s ease; }
+
+    .rail-nav { display: flex; flex-direction: column; gap: 2px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 8px; border-radius: 8px;
+      text-decoration: none; transition: background 0.15s;
+      position: relative;
+    }
+    .nav-item:hover { background: rgba(13,148,136,0.06); }
+    .nav-item.active { background: rgba(13,148,136,0.1); }
+    .nav-dot { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid rgba(13,148,136,0.35); flex-shrink: 0; transition: background 0.15s, border-color 0.15s; }
+    .nav-item.active .nav-dot { background: var(--teal); border-color: var(--teal); }
+    .nav-label { font-size: 12px; font-weight: 600; color: var(--muted); flex: 1; transition: color 0.15s; }
+    .nav-item.active .nav-label { color: var(--teal-dark); }
+    .nav-num { font-size: 10px; font-weight: 700; color: rgba(13,148,136,0.35); }
+    .intro-item .nav-num { display: none; }
+
+    /* ─── MAIN ─── */
+    #main { flex: 1; max-width: var(--content-max); margin: 0 auto; padding: 48px 36px 80px; }
+
+    /* ─── FADE UP ANIMATION ─── */
+    .fade-up { opacity: 0; transform: translateY(22px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .fade-up.in-view { opacity: 1; transform: none; }
+
+    /* ─── SECTION SPACING ─── */
+    section { padding-bottom: 72px; }
+    .section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--teal); border-left: 3px solid var(--teal);
+      padding-left: 10px; margin-bottom: 20px;
+    }
+    h2.section-title {
+      font-size: 28px; font-weight: 800; line-height: 1.2;
+      color: var(--ink); margin-bottom: 8px;
+    }
+    .section-sub { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; max-width: 560px; }
+
+    /* ─── HERO ─── */
+    #hero { padding-top: 12px; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--teal); margin-bottom: 18px;
+    }
+    .hero-eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+    .hero-title {
+      font-size: 42px; font-weight: 900; line-height: 1.15; color: var(--ink);
+      margin-bottom: 20px; letter-spacing: -0.02em;
+    }
+    .hero-title span { color: var(--teal); }
+
+    .hero-grid { display: grid; grid-template-columns: 1fr 280px; gap: 20px; align-items: start; margin-bottom: 32px; }
+    .hero-art svg { width: 100%; border-radius: 20px; display: block; }
+    .hero-perf {
+      background: var(--ink); border-radius: 20px; padding: 20px;
+      color: #fff; display: flex; flex-direction: column; gap: 14px;
+    }
+    .hero-perf-top { display: flex; align-items: center; justify-content: space-between; }
+    .hero-perf-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.06em; }
+    .hero-perf-badge { font-size: 11px; font-weight: 700; color: #6ee7b7; background: rgba(110,231,183,0.12); padding: 3px 9px; border-radius: 20px; }
+    .hero-perf-3stat { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .hero-perf-3stat-item { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 8px; text-align: center; }
+    .hero-perf-3stat-val { font-size: 20px; font-weight: 800; color: #6ee7b7; display: block; }
+    .hero-perf-3stat-lbl { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+    .hero-perf-divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); }
+    .hero-perf-note { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+    .hero-body { font-size: 15px; line-height: 1.7; color: var(--text); max-width: 600px; margin-bottom: 24px; }
+    .hero-body strong { color: var(--ink); font-weight: 700; }
+
+    /* ─── AT A GLANCE VISUAL GRID ─── */
+    .glance-visual-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .gv-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; text-decoration: none; display: block; transition: transform 0.22s ease, box-shadow 0.22s ease; }
+    .gv-card:hover { transform: translateY(-3px); box-shadow: 0 12px 36px -12px rgba(0,0,0,0.13); }
+    .gv-thumb { height: 100px; overflow: hidden; }
+    .gv-thumb svg { display: block; width: 100%; height: 100%; }
+    .gv-body { padding: 12px 14px 14px; }
+    .gv-num { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+    .gv-title { font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.3; margin-bottom: 5px; }
+    .gv-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+    .badge-live { color: #0f766e; background: #ccfbf1; }
+    .badge-beta { color: #7b2ff7; background: #f1eafe; }
+    .badge-soon { color: #9a6b00; background: #fdf3da; }
+    .badge-new { color: #be185d; background: #fce7f3; }
+    .badge-hot { color: #b45309; background: #fef3c7; }
+
+    /* ─── CARD BASE ─── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+
+    /* ─── STAT CALLOUT ─── */
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+    .stat-box { background: var(--teal-bg); border: 1px solid var(--teal-border); border-radius: 14px; padding: 16px 14px; text-align: center; }
+    .stat-val { font-size: 28px; font-weight: 800; color: var(--teal-dark); display: block; }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; display: block; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ─── SUB-VERTICAL CARD ─── */
+    .subvert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+    .subvert-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+    .subvert-icon { font-size: 22px; margin-bottom: 10px; }
+    .subvert-title { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+    .subvert-clients { font-size: 12px; color: var(--teal-dark); font-weight: 600; margin-bottom: 8px; }
+    .subvert-kpis { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .kpi-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; background: var(--teal-bg); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+    .subvert-note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ─── CASE STUDY CARD ─── */
+    .case-study-card {
+      border-left: 4px solid var(--teal);
+      padding: 16px 20px;
+      background: var(--teal-bg);
+      border-radius: 0 14px 14px 0;
+      margin-bottom: 12px;
+    }
+    .cs-name { font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+    .cs-name a { color: var(--teal-dark); text-decoration: none; }
+    .cs-name a:hover { text-decoration: underline; }
+    .cs-metrics { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    /* ─── PRODUCT FIT TABLE ─── */
+    .fit-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 16px; }
+    .fit-table th { text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--border); }
+    .fit-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+    .fit-table tr:last-child td { border-bottom: none; }
+    .fit-check { color: var(--teal); font-weight: 700; }
+    .fit-partial { color: var(--amber); font-weight: 700; }
+    .fit-gap { color: #dc2626; font-weight: 700; }
+
+    /* ─── GAP ALERT ─── */
+    .gap-alert { background: #fef3c7; border: 1px solid #fde68a; border-radius: 14px; padding: 14px 18px; margin-bottom: 12px; }
+    .gap-alert-title { font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 4px; }
+    .gap-alert-body { font-size: 12px; color: #78350f; line-height: 1.5; }
+
+    /* ─── COMPETITOR CARD ─── */
+    .comp-card { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 14px; padding: 16px 18px; margin-bottom: 10px; }
+    .comp-name { font-size: 13px; font-weight: 800; color: #991b1b; margin-bottom: 4px; }
+    .comp-detail { font-size: 12px; color: #7f1d1d; line-height: 1.6; }
+
+    /* ─── STAGE SYSTEM ─── */
+    .stage { display: none; }
+    .stage.active { display: block; }
+    .stage-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stage-tab {
+      font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px;
+      background: rgba(13,148,136,0.07); border: 1px solid rgba(13,148,136,0.2);
+      color: var(--teal-dark); cursor: pointer; transition: all 0.15s;
+    }
+    .stage-tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    /* ─── CTA ─── */
+    #cta { text-align: center; padding: 40px 20px 60px; }
+    .cta-title { font-size: 24px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+    .cta-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+    .cta-btn {
+      display: inline-block; padding: 12px 28px; background: var(--teal);
+      color: #fff; border-radius: 30px; font-size: 14px; font-weight: 700;
+      text-decoration: none; transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,148,136,0.35); }
+
+    /* ─── FOOTER ─── */
+    #footer { padding: 32px 0 20px; border-top: 1px solid var(--border); text-align: center; }
+    .footer-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; background: var(--teal-bg); color: var(--teal-dark); margin-bottom: 12px; }
+    .footer-text { font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .footer-text a { color: var(--teal); text-decoration: none; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      #rail { display: none; }
+      #top-bar { display: block; }
+      #main { padding: 60px 20px 60px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-perf { display: none; }
+      .hero-title { font-size: 32px; }
+      .glance-visual-grid { grid-template-columns: 1fr 1fr; }
+      .stat-row { grid-template-columns: 1fr 1fr; }
+      .subvert-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .glance-visual-grid { grid-template-columns: 1fr; }
+      .stat-row { grid-template-columns: 1fr; }
+      .hero-title { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- MOBILE TOP BAR -->
+<div id="top-bar" aria-hidden="true">
+  <div id="top-progress-track"><div id="top-progress-fill"></div></div>
+  <div id="chapter-pills">
+    <a href="#hero" class="chapter-pill">Intro</a>
+    <a href="#glance" class="chapter-pill">Glance</a>
+    <a href="#retention" class="chapter-pill">01 Retention</a>
+    <a href="#fintech" class="chapter-pill">02 Fintech</a>
+    <a href="#education" class="chapter-pill">03 Education</a>
+    <a href="#sports" class="chapter-pill">04 Sports</a>
+    <a href="#productfit" class="chapter-pill">05 Product fit</a>
+    <a href="#gaps" class="chapter-pill">06 Gaps</a>
+    <a href="#competitor" class="chapter-pill">07 Competitors</a>
+  </div>
+</div>
+
+<div id="shell">
+  <!-- LEFT RAIL -->
+  <nav id="rail" aria-label="Chapter navigation">
+    <div class="rail-logo">
+      <div class="rail-logo-dot"></div>
+      <span class="rail-logo-text">Unity Ads</span>
+      <span class="rail-date">June 2026</span>
+    </div>
+    <span class="rail-tag">Non-Gaming</span>
+    <div class="rail-progress-track">
+      <div class="rail-progress-fill" id="rail-fill"></div>
+    </div>
+    <div class="rail-nav">
+      <a href="#hero" class="nav-item intro-item" data-section="hero">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Intro</span>
+      </a>
+      <a href="#glance" class="nav-item intro-item" data-section="glance">
+        <div class="nav-dot"></div>
+        <span class="nav-label">At a glance</span>
+      </a>
+      <a href="#retention" class="nav-item" data-section="retention">
+        <div class="nav-dot"></div>
+        <span class="nav-label">CPE Retention</span>
+        <span class="nav-num">01</span>
+      </a>
+      <a href="#fintech" class="nav-item" data-section="fintech">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Fintech & Prediction</span>
+        <span class="nav-num">02</span>
+      </a>
+      <a href="#education" class="nav-item" data-section="education">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Education</span>
+        <span class="nav-num">03</span>
+      </a>
+      <a href="#sports" class="nav-item" data-section="sports">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Sports Betting</span>
+        <span class="nav-num">04</span>
+      </a>
+      <a href="#productfit" class="nav-item" data-section="productfit">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Product fit</span>
+        <span class="nav-num">05</span>
+      </a>
+      <a href="#gaps" class="nav-item" data-section="gaps">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Gaps & Roadmap</span>
+        <span class="nav-num">06</span>
+      </a>
+      <a href="#competitor" class="nav-item" data-section="competitor">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Competitor Watch</span>
+        <span class="nav-num">07</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main id="main">
+
+    <!-- ═══ HERO ═══ -->
+    <section id="hero">
+      <div class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>Non-Gaming Vertical Playbook · June 2026</div>
+      <h1 class="hero-title">Apps are<br>the <span>next frontier.</span></h1>
+
+      <div class="hero-grid">
+        <div class="hero-art">
+          <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Non-gaming app vertical icons: fintech, education, sports, consumer" style="width:100%;height:auto;border-radius:20px;">
+            <defs>
+              <linearGradient id="ng-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0d9488"/>
+                <stop offset="1" stop-color="#0891b2"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="230" rx="16" fill="url(#ng-bg)"/>
+            <!-- floating app icons -->
+            <rect x="60" y="60" width="80" height="80" rx="20" fill="rgba(255,255,255,0.15)"/>
+            <text x="100" y="96" font-family="Helvetica,Arial" font-size="26" text-anchor="middle" fill="#fff">💰</text>
+            <text x="100" y="122" font-family="Helvetica,Arial" font-size="11" font-weight="700" text-anchor="middle" fill="rgba(255,255,255,0.8)">Fintech</text>
+
+            <rect x="180" y="40" width="80" height="80" rx="20" fill="rgba(255,255,255,0.15)"/>
+            <text x="220" y="76" font-family="Helvetica,Arial" font-size="26" text-anchor="middle" fill="#fff">📚</text>
+            <text x="220" y="102" font-family="Helvetica,Arial" font-size="11" font-weight="700" text-anchor="middle" fill="rgba(255,255,255,0.8)">Education</text>
+
+            <rect x="300" y="60" width="80" height="80" rx="20" fill="rgba(255,255,255,0.15)"/>
+            <text x="340" y="96" font-family="Helvetica,Arial" font-size="26" text-anchor="middle" fill="#fff">🏆</text>
+            <text x="340" y="122" font-family="Helvetica,Arial" font-size="11" font-weight="700" text-anchor="middle" fill="rgba(255,255,255,0.8)">Sports</text>
+
+            <rect x="420" y="40" width="80" height="80" rx="20" fill="rgba(255,255,255,0.15)"/>
+            <text x="460" y="76" font-family="Helvetica,Arial" font-size="26" text-anchor="middle" fill="#fff">📱</text>
+            <text x="460" y="102" font-family="Helvetica,Arial" font-size="11" font-weight="700" text-anchor="middle" fill="rgba(255,255,255,0.8)">Consumer</text>
+
+            <!-- stat badges -->
+            <rect x="60" y="160" width="130" height="28" rx="14" fill="rgba(255,255,255,0.9)"/>
+            <text x="125" y="179" font-family="Helvetica,Arial" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">100% better D7 ROAS</text>
+            <rect x="220" y="160" width="120" height="28" rx="14" fill="rgba(255,255,255,0.9)"/>
+            <text x="280" y="179" font-family="Helvetica,Arial" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">30 discovery calls</text>
+            <rect x="370" y="160" width="130" height="28" rx="14" fill="rgba(255,255,255,0.9)"/>
+            <text x="435" y="179" font-family="Helvetica,Arial" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">83% beat CPI D7</text>
+          </svg>
+        </div>
+        <aside class="hero-perf">
+          <div class="hero-perf-top">
+            <span class="hero-perf-label">Beta results</span>
+            <span class="hero-perf-badge">&#9650; All metrics</span>
+          </div>
+          <div class="hero-perf-3stat">
+            <div class="hero-perf-3stat-item">
+              <span class="hero-perf-3stat-val">100%</span>
+              <span class="hero-perf-3stat-lbl">D7 ROAS ↑</span>
+            </div>
+            <div class="hero-perf-3stat-item">
+              <span class="hero-perf-3stat-val">83%</span>
+              <span class="hero-perf-3stat-lbl">CPI beat</span>
+            </div>
+            <div class="hero-perf-3stat-item">
+              <span class="hero-perf-3stat-val">30</span>
+              <span class="hero-perf-3stat-lbl">Client interviews</span>
+            </div>
+          </div>
+          <hr class="hero-perf-divider">
+          <p class="hero-perf-note">CPE Retention close beta · Non-gaming cohort · June 2026. 30 discovery interviews targeting June 30 completion.</p>
+        </aside>
+      </div>
+
+      <p class="hero-body fade-up">Unity Ads is actively building for the <strong>non-gaming (apps) vertical</strong>. This playbook consolidates what we know today: which products work, which clients are active, where the gaps are, and how to position against the competition. Use this as a reference when working with fintech, education, sports betting, or consumer app clients.</p>
+    </section>
+
+    <!-- ═══ AT A GLANCE ═══ -->
+    <section id="glance">
+      <p class="section-label">Everything in one glance</p>
+      <h2 class="section-title">7 things to know<br>about non-gaming.</h2>
+      <p class="section-sub">Click any card to jump to the full section.</p>
+
+      <div class="glance-visual-grid">
+
+        <!-- 01 CPE Retention -->
+        <a href="#retention" class="gv-card fade-up">
+          <div class="gv-thumb">
+            <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="100" fill="#ccfbf1"/>
+              <polyline points="20,75 60,55 100,40 140,30 180,22 220,18" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="220" cy="18" r="6" fill="#0d9488"/>
+              <text x="120" y="88" font-family="Helvetica,Arial" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">100% improved D7 ROAS</text>
+            </svg>
+          </div>
+          <div class="gv-body">
+            <div class="gv-num">Section 01</div>
+            <div class="gv-title">CPE Retention Beta</div>
+            <span class="gv-badge badge-beta">Beta</span>
+          </div>
+        </a>
+
+        <!-- 02 Fintech -->
+        <a href="#fintech" class="gv-card fade-up">
+          <div class="gv-thumb">
+            <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="100" fill="#ecfdf5"/>
+              <rect x="30" y="30" width="50" height="50" rx="10" fill="#0d9488" opacity=".9"/>
+              <text x="55" y="62" font-family="Helvetica,Arial" font-size="20" text-anchor="middle" fill="#fff">$</text>
+              <rect x="100" y="40" width="110" height="14" rx="7" fill="#0d9488" opacity=".3"/>
+              <rect x="100" y="62" width="80" height="10" rx="5" fill="#0d9488" opacity=".2"/>
+              <text x="190" y="86" font-family="Helvetica,Arial" font-size="10" font-weight="700" fill="#0f766e" text-anchor="end">$250 CPD</text>
+            </svg>
+          </div>
+          <div class="gv-body">
+            <div class="gv-num">Section 02</div>
+            <div class="gv-title">Fintech & Prediction</div>
+            <span class="gv-badge badge-live">Live</span>
+          </div>
+        </a>
+
+        <!-- 03 Education -->
+        <a href="#education" class="gv-card fade-up">
+          <div class="gv-thumb">
+            <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="100" fill="#f0f9ff"/>
+              <rect x="20" y="20" width="200" height="60" rx="10" fill="#0ea5e9" opacity=".15"/>
+              <circle cx="55" cy="50" r="20" fill="#0ea5e9"/>
+              <text x="55" y="57" font-family="Helvetica,Arial" font-size="18" text-anchor="middle" fill="#fff">🦉</text>
+              <text x="160" y="45" font-family="Helvetica,Arial" font-size="12" font-weight="700" fill="#0369a1">Duolingo</text>
+              <text x="160" y="62" font-family="Helvetica,Arial" font-size="10" fill="#0369a1">CPI + level complete</text>
+            </svg>
+          </div>
+          <div class="gv-body">
+            <div class="gv-num">Section 03</div>
+            <div class="gv-title">Education Apps</div>
+            <span class="gv-badge badge-live">Live</span>
+          </div>
+        </a>
+
+        <!-- 04 Sports -->
+        <a href="#sports" class="gv-card fade-up">
+          <div class="gv-thumb">
+            <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="100" fill="#fffbeb"/>
+              <rect x="20" y="55" width="25" height="30" rx="4" fill="#d97706"/>
+              <rect x="55" y="42" width="25" height="43" rx="4" fill="#d97706" opacity=".8"/>
+              <rect x="90" y="30" width="25" height="55" rx="4" fill="#d97706" opacity=".9"/>
+              <rect x="125" y="20" width="25" height="65" rx="4" fill="#d97706"/>
+              <rect x="160" y="35" width="25" height="50" rx="4" fill="#d97706" opacity=".7"/>
+              <text x="120" y="12" font-family="Helvetica,Arial" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">NFL / MLB / World Cup</text>
+            </svg>
+          </div>
+          <div class="gv-body">
+            <div class="gv-num">Section 04</div>
+            <div class="gv-title">Sports Betting</div>
+            <span class="gv-badge badge-hot">Seasonal</span>
+          </div>
+        </a>
+
+        <!-- 05 Product fit -->
+        <a href="#productfit" class="gv-card fade-up">
+          <div class="gv-thumb">
+            <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="100" fill="#f0fdfa"/>
+              <rect x="20" y="25" width="90" height="20" rx="5" fill="#0d9488"/>
+              <text x="65" y="39" font-family="Helvetica,Arial" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">CPE Retention ✓</text>
+              <rect x="20" y="52" width="75" height="20" rx="5" fill="#0d9488" opacity=".6"/>
+              <text x="57" y="66" font-family="Helvetica,Arial" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">D7 ROAS ✓</text>
+              <rect x="20" y="79" width="60" height="16" rx="5" fill="#fde68a"/>
+              <text x="50" y="91" font-family="Helvetica,Arial" font-size="9" font-weight="700" fill="#92400e" text-anchor="middle">DMA ⚠</text>
+              <rect x="130" y="30" width="90" height="14" rx="4" fill="#e2e8f0"/>
+              <rect x="130" y="52" width="70" height="14" rx="4" fill="#e2e8f0"/>
+              <rect x="130" y="74" width="80" height="14" rx="4" fill="#e2e8f0"/>
+            </svg>
+          </div>
+          <div class="gv-body">
+            <div class="gv-num">Section 05</div>
+            <div class="gv-title">Product Fit Guide</div>
+            <span class="gv-badge badge-live">Reference</span>
+          </div>
+        </a>
+
+        <!-- 06 Gaps -->
+        <a href="#gaps" class="gv-card fade-up">
+          <div class="gv-thumb">
+            <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="100" fill="#fffbeb"/>
+              <rect x="20" y="30" width="200" height="40" rx="8" fill="#fde68a"/>
+              <text x="120" y="47" font-family="Helvetica,Arial" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">⚠ DMA targeting: state only</text>
+              <text x="120" y="63" font-family="Helvetica,Arial" font-size="10" fill="#92400e" text-anchor="middle">State-level reporting: missing</text>
+            </svg>
+          </div>
+          <div class="gv-body">
+            <div class="gv-num">Section 06</div>
+            <div class="gv-title">Gaps & Roadmap</div>
+            <span class="gv-badge badge-soon">Q3 2026</span>
+          </div>
+        </a>
+
+        <!-- 07 Competitor Watch -->
+        <a href="#competitor" class="gv-card fade-up">
+          <div class="gv-thumb">
+            <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="100" fill="#fff1f2"/>
+              <rect x="30" y="60" width="30" height="25" rx="4" fill="#e11d48" opacity=".7"/>
+              <text x="45" y="78" font-family="Helvetica,Arial" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">adj.</text>
+              <rect x="70" y="40" width="30" height="45" rx="4" fill="#e11d48"/>
+              <text x="85" y="52" font-family="Helvetica,Arial" font-size="8" fill="#fff" text-anchor="middle" font-weight="700">+140%</text>
+              <text x="85" y="62" font-family="Helvetica,Arial" font-size="7" fill="rgba(255,255,255,0.8)" text-anchor="middle">LATAM</text>
+              <rect x="110" y="50" width="30" height="35" rx="4" fill="#e11d48" opacity=".5"/>
+              <text x="120" y="88" font-family="Helvetica,Arial" font-size="10" font-weight="700" fill="#991b1b" text-anchor="middle">Adjoe threat: act now</text>
+            </svg>
+          </div>
+          <div class="gv-body">
+            <div class="gv-num">Section 07</div>
+            <div class="gv-title">Competitor Watch</div>
+            <span class="gv-badge badge-new">Alert</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ═══ 01 CPE RETENTION ═══ -->
+    <section id="retention">
+      <p class="section-label">Section 01 · CPE Retention Beta</p>
+      <h2 class="section-title">The strongest proof<br>point we have.</h2>
+      <p class="section-sub">CPE Retention close beta results from non-gaming titles — use these numbers in every non-gaming pitch.</p>
+
+      <div class="stat-row fade-up">
+        <div class="stat-box">
+          <span class="stat-val">100%</span>
+          <span class="stat-lbl">of non-gaming titles improved D7 ROAS</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">83%</span>
+          <span class="stat-lbl">beat CPI in D7 retention</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">67%</span>
+          <span class="stat-lbl">showed higher budget utilization</span>
+        </div>
+      </div>
+
+      <div class="card fade-up">
+        <div class="stage-tabs">
+          <span class="stage-tab active" onclick="switchTab(this,'ret-what')">What it is</span>
+          <span class="stage-tab" onclick="switchTab(this,'ret-pitch')">Pitch framing</span>
+          <span class="stage-tab" onclick="switchTab(this,'ret-who')">Who to pitch</span>
+        </div>
+        <div id="ret-what" class="stage active">
+          <p style="font-size:13px;line-height:1.7;color:var(--text);">CPE Retention optimizes for <strong>Day 7 active users</strong> — not just installs. For non-gaming apps without clear purchase events (no IAP, no ad revenue), this is the cleanest optimization signal Unity can offer. Instead of bidding on proxy events, you're directly optimizing for the users most likely to still be in the app a week later.</p>
+        </div>
+        <div id="ret-pitch" class="stage">
+          <p style="font-size:13px;line-height:1.7;color:var(--text);">Lead with: <em>"100% of non-gaming beta clients saw better D7 ROAS, and 83% beat CPI on D7 retention. This is the product built for apps that don't have purchase events."</em> Then anchor on their specific KPI — if they track registrations or daily actives, frame D7 retention as the direct proxy.</p>
+        </div>
+        <div id="ret-who" class="stage">
+          <p style="font-size:13px;line-height:1.7;color:var(--text);">Best-fit non-gaming clients for CPE Retention: <strong>Duolingo</strong> (registration + level complete → D7 active is a natural fit), <strong>consumer apps</strong> with engagement goals (Super, Truecaller), <strong>Upside</strong> (cashback app with recurring visit intent). Less ideal: pure fintech clients optimizing for a single transaction event (Polymarket, Kalshi).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 02 FINTECH ═══ -->
+    <section id="fintech">
+      <p class="section-label">Section 02 · Fintech & Prediction Markets</p>
+      <h2 class="section-title">New money,<br>new KPIs.</h2>
+      <p class="section-sub">Fintech and prediction market clients have fundamentally different success metrics. Know the numbers before the call.</p>
+
+      <div class="stat-row fade-up">
+        <div class="stat-box">
+          <span class="stat-val">$250</span>
+          <span class="stat-lbl">cost per first depositor — Polymarket World Cup</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">5%</span>
+          <span class="stat-lbl">ROAS D7 target — Polymarket benchmark</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">10x</span>
+          <span class="stat-lbl">install spikes — Kalshi during Super Bowl</span>
+        </div>
+      </div>
+
+      <div class="case-study-card fade-up">
+        <div class="cs-name">Polymarket — World Cup 2026 Launch</div>
+        <div class="cs-metrics">Launched June 11 for World Cup. Running D7 IAP ROAS + Payer campaign at $5k/day. Target: $250 cost per first depositor, 5% ROAS D7. Optimization event = first deposit. Watch D7 ROAS closely — event is a one-time transaction, not recurring.</div>
+      </div>
+
+      <div class="case-study-card fade-up" style="border-left-color:#0ea5e9;">
+        <div class="cs-name">Kalshi — Event-Driven Spikes</div>
+        <div class="cs-metrics">10x install spikes during Super Bowl weekends. Budget planning must align with major US events calendar (elections, sports, Fed announcements). Prediction markets move on news — keep CPC campaigns flexible and ready to scale.</div>
+      </div>
+
+      <div class="case-study-card fade-up" style="border-left-color:#16a34a;">
+        <div class="cs-name">Upside — Cashback / Gamified</div>
+        <div class="cs-metrics">Unity is top-performing network for Upside. Working with Voyantis on pLTV modeling. Key gap flagged: needs DMA-level geo targeting (currently state-level only). Playable creatives being developed. High-value case study candidate.</div>
+      </div>
+
+      <div class="card fade-up">
+        <h3 style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px;">Fintech pitch checklist</h3>
+        <ul style="font-size:13px;color:var(--text);line-height:2;padding-left:16px;">
+          <li>Confirm the optimization event — is it first deposit, first transaction, or registration?</li>
+          <li>Set realistic CPD target upfront ($200–$300 for prediction markets)</li>
+          <li>Check if geo needs DMA targeting — flag the gap and set expectation</li>
+          <li>Align campaign budget to event calendar (World Cup, NFL, elections)</li>
+          <li>Use D7 IAP ROAS + Payer combination for first-transaction clients</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══ 03 EDUCATION ═══ -->
+    <section id="education">
+      <p class="section-label">Section 03 · Education Apps</p>
+      <h2 class="section-title">Optimize for<br>learning, not just installs.</h2>
+      <p class="section-sub">Education clients use proxy events — level complete, registration — as their KPIs. Campaigns need to be built around these, not purchases.</p>
+
+      <div class="case-study-card fade-up">
+        <div class="cs-name">Duolingo — CPI + Level Complete</div>
+        <div class="cs-metrics">Running CPI campaigns in LATAM + SEA. Optimization events: level complete AND registration. Two-event strategy allows both volume (registration) and quality (level complete) signals. Strong geographic expansion potential in these regions.</div>
+      </div>
+
+      <div class="case-study-card fade-up" style="border-left-color:#d97706;">
+        <div class="cs-name">ABCMouse (Age of Learning) — Payer Campaign Issue</div>
+        <div class="cs-metrics">Running Payer campaign but flagged issues with purchase postbacks not firing correctly. Investigate MMP setup — education apps often have subscription purchase flows that don't match IAP postback expectations. May need to use trial start or subscription activation as proxy event instead.</div>
+      </div>
+
+      <div class="card fade-up">
+        <h3 style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px;">Education vertical playbook</h3>
+        <div class="subvert-kpis" style="margin-bottom:12px;">
+          <span class="kpi-tag">CPI primary</span>
+          <span class="kpi-tag">Level complete</span>
+          <span class="kpi-tag">Registration event</span>
+          <span class="kpi-tag">LATAM + SEA strong</span>
+          <span class="kpi-tag">D7 active user proxy</span>
+        </div>
+        <ul style="font-size:13px;color:var(--text);line-height:2;padding-left:16px;">
+          <li>Lead with CPE Retention — D7 active users map directly to "enrolled learner" KPI</li>
+          <li>Validate postback setup before launching Payer campaigns — subscription flows differ from IAP</li>
+          <li>LATAM and SEA pricing makes Unity CPI competitive vs. other networks</li>
+          <li>Avoid strict ROAS framing — education clients rarely monetize via in-app spend</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══ 04 SPORTS BETTING ═══ -->
+    <section id="sports">
+      <p class="section-label">Section 04 · Sports Betting</p>
+      <h2 class="section-title">Seasonal spikes.<br>Plan accordingly.</h2>
+      <p class="section-sub">Sports betting clients follow the sports calendar. Budget cycles, KPIs, and performance all shift around major events.</p>
+
+      <div class="subvert-grid fade-up">
+        <div class="subvert-card">
+          <div class="subvert-icon">🏈</div>
+          <div class="subvert-title">PrizePicks</div>
+          <div class="subvert-clients">Daily fantasy / pick 'em</div>
+          <div class="subvert-kpis">
+            <span class="kpi-tag">CPA model</span>
+            <span class="kpi-tag">NFL peak</span>
+            <span class="kpi-tag">NBA consistent</span>
+          </div>
+          <p class="subvert-note">Consistent install spikes during NFL season. Push budgets September–January. Off-season focus on NBA + MLB.</p>
+        </div>
+        <div class="subvert-card">
+          <div class="subvert-icon">⚽</div>
+          <div class="subvert-title">Fanatics Sportsbook</div>
+          <div class="subvert-clients">Full sportsbook product</div>
+          <div class="subvert-kpis">
+            <span class="kpi-tag">NFL playoffs</span>
+            <span class="kpi-tag">Super Bowl</span>
+            <span class="kpi-tag">Cost per reg</span>
+          </div>
+          <p class="subvert-note">NFL Playoffs and Super Bowl are peak windows. Registration event as primary KPI. Scale aggressively Jan–Feb.</p>
+        </div>
+        <div class="subvert-card">
+          <div class="subvert-icon">⚾</div>
+          <div class="subvert-title">Outlier</div>
+          <div class="subvert-clients">DFS / prediction</div>
+          <div class="subvert-kpis">
+            <span class="kpi-tag">NFL / MLB peaks</span>
+            <span class="kpi-tag">CPI + activation</span>
+          </div>
+          <p class="subvert-note">NFL + MLB multi-sport peaks. Less concentrated than single-sport books — year-round opportunity with budget flexibility.</p>
+        </div>
+        <div class="subvert-card">
+          <div class="subvert-icon">🌍</div>
+          <div class="subvert-title">World Cup / Global Events</div>
+          <div class="subvert-clients">Polymarket, global books</div>
+          <div class="subvert-kpis">
+            <span class="kpi-tag">First depositor</span>
+            <span class="kpi-tag">Short-window burst</span>
+          </div>
+          <p class="subvert-note">World Cup 2026 active now (June 11 launch for Polymarket). High-intensity short-window campaigns. Pre-build creative and campaigns before tournament starts.</p>
+        </div>
+      </div>
+
+      <div class="card fade-up" style="margin-top:20px;">
+        <h3 style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px;">Sports betting event calendar 2026</h3>
+        <table style="width:100%;font-size:12px;border-collapse:collapse;">
+          <thead><tr>
+            <th style="text-align:left;padding:6px 8px;border-bottom:2px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Period</th>
+            <th style="text-align:left;padding:6px 8px;border-bottom:2px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Event</th>
+            <th style="text-align:left;padding:6px 8px;border-bottom:2px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Clients to activate</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);color:var(--teal-dark);font-weight:600;">June–July</td><td style="padding:8px;border-bottom:1px solid var(--border);">World Cup 2026</td><td style="padding:8px;border-bottom:1px solid var(--border);">Polymarket, Fanatics</td></tr>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);color:var(--teal-dark);font-weight:600;">Sep–Jan</td><td style="padding:8px;border-bottom:1px solid var(--border);">NFL Regular Season</td><td style="padding:8px;border-bottom:1px solid var(--border);">PrizePicks, Outlier, Fanatics</td></tr>
+            <tr><td style="padding:8px;border-bottom:1px solid var(--border);color:var(--teal-dark);font-weight:600;">Jan–Feb</td><td style="padding:8px;border-bottom:1px solid var(--border);">NFL Playoffs + Super Bowl</td><td style="padding:8px;border-bottom:1px solid var(--border);">All sports books — peak budgets</td></tr>
+            <tr><td style="padding:8px;color:var(--teal-dark);font-weight:600;">Apr–Oct</td><td style="padding:8px;">MLB Season</td><td style="padding:8px;">Outlier, PrizePicks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ 05 PRODUCT FIT ═══ -->
+    <section id="productfit">
+      <p class="section-label">Section 05 · Product Fit Guide</p>
+      <h2 class="section-title">Which products<br>for which clients?</h2>
+      <p class="section-sub">Quick reference: Unity Ads products mapped to non-gaming sub-verticals.</p>
+
+      <div class="card fade-up">
+        <table class="fit-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Fintech</th>
+              <th>Education</th>
+              <th>Sports</th>
+              <th>Consumer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CPE Retention</strong><br><span style="color:var(--muted);font-size:11px;">D7 active users</span></td>
+              <td><span class="fit-partial">Partial</span><br><span style="font-size:10px;color:var(--muted);">Single-event clients less ideal</span></td>
+              <td><span class="fit-check">✓ Strong</span><br><span style="font-size:10px;color:var(--muted);">D7 = enrolled learner</span></td>
+              <td><span class="fit-partial">Partial</span><br><span style="font-size:10px;color:var(--muted);">Off-season engagement</span></td>
+              <td><span class="fit-check">✓ Strong</span><br><span style="font-size:10px;color:var(--muted);">Recurring visit intent</span></td>
+            </tr>
+            <tr>
+              <td><strong>D7 IAP ROAS</strong><br><span style="color:var(--muted);font-size:11px;">First transaction</span></td>
+              <td><span class="fit-check">✓ Strong</span><br><span style="font-size:10px;color:var(--muted);">First deposit = purchase event</span></td>
+              <td><span class="fit-partial">Partial</span><br><span style="font-size:10px;color:var(--muted);">Subscription flow issues</span></td>
+              <td><span class="fit-check">✓ Strong</span><br><span style="font-size:10px;color:var(--muted);">First bet as payer event</span></td>
+              <td><span class="fit-partial">Partial</span><br><span style="font-size:10px;color:var(--muted);">Depends on monetization</span></td>
+            </tr>
+            <tr>
+              <td><strong>CPE Payer</strong><br><span style="color:var(--muted);font-size:11px;">First purchase</span></td>
+              <td><span class="fit-check">✓ Strong</span><br><span style="font-size:10px;color:var(--muted);">CPD model aligns</span></td>
+              <td><span class="fit-gap">⚠ Gap</span><br><span style="font-size:10px;color:var(--muted);">Postback issues flagged</span></td>
+              <td><span class="fit-check">✓ Strong</span><br><span style="font-size:10px;color:var(--muted);">First deposit / registration</span></td>
+              <td><span class="fit-partial">Partial</span><br><span style="font-size:10px;color:var(--muted);">Need purchase event</span></td>
+            </tr>
+            <tr>
+              <td><strong>Playable Creatives</strong><br><span style="color:var(--muted);font-size:11px;">Interactive format</span></td>
+              <td><span class="fit-partial">Testing</span><br><span style="font-size:10px;color:var(--muted);">Upside playable in development</span></td>
+              <td><span class="fit-check">✓ Strong</span><br><span style="font-size:10px;color:var(--muted);">Gamified UX match</span></td>
+              <td><span class="fit-partial">Testing</span><br><span style="font-size:10px;color:var(--muted);">Exploring for sports apps</span></td>
+              <td><span class="fit-partial">TBD</span><br><span style="font-size:10px;color:var(--muted);">Per app type</span></td>
+            </tr>
+            <tr>
+              <td><strong>DMA Targeting</strong><br><span style="color:var(--muted);font-size:11px;">Geo precision</span></td>
+              <td><span class="fit-gap">⚠ Gap</span><br><span style="font-size:10px;color:var(--muted);">State-level only — Upside flagged</span></td>
+              <td><span class="fit-check">OK</span><br><span style="font-size:10px;color:var(--muted);">Country-level sufficient</span></td>
+              <td><span class="fit-partial">State OK</span><br><span style="font-size:10px;color:var(--muted);">State restrictions vary</span></td>
+              <td><span class="fit-gap">⚠ Gap</span><br><span style="font-size:10px;color:var(--muted);">Cashback needs DMA</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ 06 GAPS & ROADMAP ═══ -->
+    <section id="gaps">
+      <p class="section-label">Section 06 · Gaps & Roadmap</p>
+      <h2 class="section-title">What we're missing.<br>What's coming.</h2>
+      <p class="section-sub">Known product gaps for non-gaming clients — set expectations proactively, don't let these become surprises on a sales call.</p>
+
+      <div class="gap-alert fade-up">
+        <div class="gap-alert-title">⚠ DMA-level targeting — currently state-level only</div>
+        <div class="gap-alert-body">Cashback apps (Upside) and local-service fintech clients need DMA-level geo targeting to run state-specific offers. Unity currently only supports state-level, not designated market area (DMA). Flagged by Upside as a blocker for certain campaign types. On product discovery radar — estimated Q3 2026 assessment after June 30 interview cycle completes.</div>
+      </div>
+
+      <div class="gap-alert fade-up">
+        <div class="gap-alert-title">⚠ State-level campaign reporting — not available</div>
+        <div class="gap-alert-body">Non-gaming clients running geo-restricted campaigns (sports betting has strict state-by-state licensing rules) need performance breakdown by state. Currently only available by country. Flagged in #non-gaming-product-meetings. Workaround: separate campaigns per state target, which inflates campaign count and management overhead.</div>
+      </div>
+
+      <div class="card fade-up">
+        <h3 style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:12px;">Roadmap signals (based on June 30 discovery interviews)</h3>
+        <ul style="font-size:13px;color:var(--text);line-height:2;padding-left:16px;">
+          <li><strong>30 non-gaming client discovery calls</strong> — output will define official non-gaming product roadmap</li>
+          <li><strong>Playables for non-gaming</strong> — actively being explored, Upside playable in development</li>
+          <li><strong>Unified Customer Feedback dashboard</strong> — "Apps (non-gaming)" now a tracked category</li>
+          <li><strong>DMA targeting</strong> — on radar, no committed timeline yet</li>
+          <li><strong>State-level reporting</strong> — on radar, linked to DMA targeting work</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══ 07 COMPETITOR WATCH ═══ -->
+    <section id="competitor">
+      <p class="section-label">Section 07 · Competitor Watch</p>
+      <h2 class="section-title">Know who's coming<br>for our clients.</h2>
+      <p class="section-sub">Non-gaming is a space where Unity historically underperforms. Competitors know it — and they're moving.</p>
+
+      <div class="comp-card fade-up">
+        <div class="comp-name">Adjoe — 140% YoY growth in LATAM non-gaming</div>
+        <div class="comp-detail">Adjoe is aggressively targeting fintech and cashback apps in LATAM — exactly the verticals we're expanding into. 140% YoY growth in the region. Direct overlap with Upside, Polymarket, and similar clients. Competing with offer-wall mechanics for fintech installs. If you're pitching a fintech or cashback client in LATAM, assume Adjoe is already there.</div>
+      </div>
+
+      <div class="comp-card fade-up">
+        <div class="comp-name">Meta / Google — still dominant on non-gaming spend</div>
+        <div class="comp-detail">Internal Slack flagged "stark difference between Unity's % of installs with gaming vs. apps." Competitors (likely Meta + Google) doing 10x Unity's spend on clients like Super app. Our competitive advantage in gaming (behavioral signals, playable-native format) doesn't automatically transfer to apps. We need to earn it with dedicated non-gaming product investment.</div>
+      </div>
+
+      <div class="card fade-up">
+        <h3 style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px;">How to respond on a call</h3>
+        <ul style="font-size:13px;color:var(--text);line-height:2;padding-left:16px;">
+          <li>Lead with CPE Retention beta data — it's our clearest proof that Unity works for non-gaming</li>
+          <li>Acknowledge the gap honestly — don't overpromise DMA targeting or state-level reporting</li>
+          <li>For LATAM fintech clients, ask specifically about Adjoe — understand their spend split</li>
+          <li>Frame Unity as "investing in non-gaming" not "an app network" — we're building it, not there yet</li>
+          <li>Use Polymarket / Upside / Duolingo as proof points of active, growing non-gaming clients</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══ CTA ═══ -->
+    <section id="cta">
+      <div class="cta-title">Questions? Add a client story?</div>
+      <div class="cta-sub">Ping Alon or drop intel in <strong>#amer-nongaming-alignment</strong> or <strong>#ask-ads-nongaming-apps</strong></div>
+      <a class="cta-btn" href="mailto:alon.haliva@unity3d.com">Get in touch →</a>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer id="footer">
+      <span class="footer-tag">Non-Gaming Playbook</span>
+      <p class="footer-text">
+        Unity Ads · Non-Gaming Vertical · June 2026<br>
+        Intelligence sourced from #amer-nongaming-alignment · #non-gaming-product-meetings · #ask-ads-nongaming-apps<br>
+        <a href="#">Unsubscribe</a> · <a href="https://alonhaliva.github.io/unity-ads-newsletter/">Gaming edition →</a>
+      </p>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // ─── SCROLL PROGRESS ───
+  function updateProgress() {
+    var scrolled = window.scrollY;
+    var total = document.body.scrollHeight - window.innerHeight;
+    var pct = total > 0 ? (scrolled / total) * 100 : 0;
+    var fill = document.getElementById('rail-fill');
+    var topFill = document.getElementById('top-progress-fill');
+    if (fill) fill.style.width = pct + '%';
+    if (topFill) topFill.style.width = pct + '%';
+  }
+
+  // ─── ACTIVE NAV ITEM ───
+  var sections = document.querySelectorAll('section[id]');
+  var navItems = document.querySelectorAll('.nav-item[data-section]');
+  var pills = document.querySelectorAll('.chapter-pill');
+
+  function updateNav() {
+    var scrollY = window.scrollY + 120;
+    var current = '';
+    sections.forEach(function(s) {
+      if (s.offsetTop <= scrollY) current = s.id;
+    });
+    navItems.forEach(function(item) {
+      item.classList.toggle('active', item.dataset.section === current);
+    });
+    pills.forEach(function(pill) {
+      var href = pill.getAttribute('href').slice(1);
+      pill.classList.toggle('active', href === current);
+    });
+  }
+
+  // ─── FADE UP ───
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) { e.target.classList.add('in-view'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(function(el) { observer.observe(el); });
+
+  window.addEventListener('scroll', function() { updateProgress(); updateNav(); }, { passive: true });
+  updateProgress(); updateNav();
+
+  // ─── STAGE TABS ───
+  function switchTab(btn, targetId) {
+    var container = btn.closest('.card');
+    container.querySelectorAll('.stage-tab').forEach(function(t) { t.classList.remove('active'); });
+    container.querySelectorAll('.stage').forEach(function(s) { s.classList.remove('active'); });
+    btn.classList.add('active');
+    var target = document.getElementById(targetId);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>
